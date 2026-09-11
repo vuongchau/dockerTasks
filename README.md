@@ -11,6 +11,8 @@ This assignment is a hands-on introduction to Docker. You don't need any prior D
 
 ##  Docker Concepts You Need First
 
+**What is Docker?** Docker is a tool that lets you package an application together with everything it needs to run, code, runtime, libraries, and settings, into a single, portable unit called a **container**. That container runs the same way on your laptop, a classmate's laptop, or a cloud server, because it carries its own environment with it instead of depending on whatever happens to be installed on the machine. This solves the classic "it works on my machine" problem and is why Docker has become the standard way to build, ship, and run applications consistently.
+
 Before you start, it helps to know these four terms. You will meet all of them in the tasks below:
 
 | Term | What it means |
@@ -393,9 +395,11 @@ You are now *inside* the container's shell. Notice that this is a completely sep
 
 **Concept: container filesystem isolation.** Every container gets its own private filesystem, layered on top of its image. Changes you make, like creating folders, only exist inside that container. They don't affect your host, and they don't affect other containers, even ones created from the same image.
 
-While still inside the `alpine-it-demo` shell from Task 4, create two folders, `/lab/dir1` and `/lab/dir2` (one command that creates both, including any missing parent folders, is enough). List the contents of `/lab` to confirm both exist, then leave the shell.
+By this point you've likely already left the `alpine-it-demo` shell from Task 4, which stopped the container. That's fine, the container still exists, just not running, and its filesystem is preserved exactly as it was. Start it back up (hint: `docker start`) and get an interactive terminal inside it again (hint: `docker exec -it`), using that same container, don't create a new one.
 
-Leaving the shell **stops** the container. It isn't removed, so its filesystem, including your two folders, is preserved until you run `docker rm` on it.
+Once you're back inside its shell, create two folders, `/lab/dir1` and `/lab/dir2` (one command that creates both, including any missing parent folders, is enough). List the contents of `/lab` to confirm both exist, then leave the shell.
+
+Leaving the shell **stops** the container again. It isn't removed, so its filesystem, including your two folders, is preserved until you run `docker rm` on it.
 
 **✅ Task 5 (1 point):** `/lab/dir1` and `/lab/dir2` both exist inside `alpine-it-demo`.
 
@@ -406,7 +410,7 @@ Leaving the shell **stops** the container. It isn't removed, so its filesystem, 
 
 **Concept: container lifecycle states.** A container can be `created`, `running`, `paused`, `exited`, or `removed`. Plain `docker ps` only shows **running** containers. You need the `-a` flag, short for "all", to also see stopped ones, like `alpine-it-demo` right now.
 
-Make sure a folder named `outputs` exists in the repo root (create it if it doesn't). Then list every container on this system, running and stopped alike, and save that full listing into `outputs/ps-a.txt`, in a way that also shows the same output in your terminal so you can see it worked.
+Make sure a folder named `outputs` exists in the repo root (create it if it doesn't). Then list every container on this system, running and stopped alike, and save that full listing into `outputs/ps-a.txt`, in a way that also shows the same output in your terminal so you can see it worked (hint: pipe the command's output through `tee`).
 
 **✅ Task 6 (1 point):** `outputs/ps-a.txt` exists and lists `alpine-it-demo`.
 
@@ -441,7 +445,7 @@ Confirm the website actually responds on port 8888. You can either click **Open 
 
 **Concept: using `docker inspect` to view metadata about a container.** Every container has a large JSON document describing its config: environment variables, network settings, mounted volumes, IP address, and more. This is the go-to command when you need to debug "why isn't this container behaving the way I expect?".
 
-Inspect the full configuration of `static-site-2` and save that output into `outputs/inspect-static-site-2.txt`. Search the saved file for the `"AUTHOR="` entry, you should find the environment variable you passed in Task 7, which proves it made it into the container's config.
+Inspect the full configuration of `static-site-2` and save that output into `outputs/inspect-static-site-2.txt` (hint: pipe the output through `tee`). Search the saved file for the `"AUTHOR="` entry, you should find the environment variable you passed in Task 7, which proves it made it into the container's config.
 
 **✅ Task 9 (1 point):** `outputs/inspect-static-site-2.txt` exists and contains your `AUTHOR` environment variable.
 
@@ -452,7 +456,7 @@ Inspect the full configuration of `static-site-2` and save that output into `out
 
 **Concept: using `docker logs` to read stdout/stderr of a container.** Containers don't have a screen; whatever a process inside prints to standard output/error is captured by Docker and can be replayed at any time with `docker logs`, even for containers running in the background. This is the first place to look when something is misbehaving.
 
-Read the logs produced by `static-site-2`, and save that output into `outputs/static-site-2-logs.txt`.
+Read the logs produced by `static-site-2`, and save that output into `outputs/static-site-2-logs.txt` (hint: pipe the output through `tee`).
 
 **✅ Task 10 (1 point):** `outputs/static-site-2-logs.txt` exists and is not empty.
 
@@ -463,7 +467,7 @@ Read the logs produced by `static-site-2`, and save that output into `outputs/st
 
 **Concept: the local image cache.** Every image you've pulled or built is cached locally so it doesn't need to be re-downloaded every time. `docker images` shows this cache, including image size, which helps you understand why some images, like `alpine`, are preferred for being small.
 
-List every image currently cached on your machine, and save that listing into `outputs/images.txt`. The saved file should include `alpine`, `hello-world`, and `dockersamples/static-site` among the entries.
+List every image currently cached on your machine, and save that listing into `outputs/images.txt` (hint: pipe the output through `tee`). The saved file should include `alpine`, `hello-world`, and `dockersamples/static-site` among the entries.
 
 **✅ Task 11 (1 point):** `outputs/images.txt` exists and lists `alpine`, `hello-world`, and `dockersamples/static-site`.
 
@@ -487,7 +491,13 @@ Start a new container from the `redis` image in detached (background) mode, name
 
 **Concept: `docker exec` vs. `docker run -it`.** In Task 4, `docker run -it` started a *brand-new* container with an interactive shell. But `redis-demo` is *already running* in the background from Task 12. `docker exec -it` lets you jump into an *existing* running container's terminal without stopping or restarting it, here using redis's own command-line client.
 
-Attach an interactive terminal to your already-running `redis-demo` container using its own command-line client, and type a command to ping the server. You should see `PONG` printed back, proof the interactive session reached the real `redis-demo` process. Then leave that interactive session, and run the equivalent ping command a second time in a single, non-interactive line (so its output can be piped to a file), saving the result into `outputs/redis-ping.txt`.
+**Step 1:** Attach an interactive terminal to your already-running `redis-demo` container using its own command-line client (hint: `docker exec -it redis-demo redis-cli`), then type `PING` at the prompt. You should see `PONG` printed back, proof the interactive session reached the real `redis-demo` process. Type `exit` (or press `Ctrl+D`) to leave the client when you're done.
+
+**Step 2:** The interactive session above is only for you to look at, it can't be piped to a file. To actually save the result for the checker, run the ping as a single, non-interactive command (drop `-it`) and pipe its output through `tee`:
+```bash
+docker exec redis-demo redis-cli ping | tee outputs/redis-ping.txt
+```
+This runs `redis-cli ping` once, prints `PONG` straight to your terminal, and saves that same output into `outputs/redis-ping.txt`.
 
 **✅ Task 13 (1 point):** `outputs/redis-ping.txt` exists and contains `PONG`.
 
@@ -498,9 +508,9 @@ Attach an interactive terminal to your already-running `redis-demo` container us
 
 **Concept: moving files between a container and your host without a bind mount.** A bind mount (covered as an optional bonus task) is great for ongoing, live syncing, but sometimes you just need to grab *one* file out of a container, for example to inspect a config file or log after the fact. `docker cp` copies files or folders between your host and any container, running or stopped, no special setup required.
 
-Copy the `/etc/os-release` file out of your `alpine-it-demo` container (from Task 4, stopped since Task 5) onto your host, saving it as `outputs/os-release-copy.txt`. This works even though the container isn't currently running.
+Start `alpine-it-demo` back up in the background first (hint: `docker start`), then copy the `/etc/hostname` file out of it onto your host, saving it as `outputs/hostname-copy.txt`. Every container has this file, Docker creates it automatically, so it's a safe, reliable target regardless of the base image.
 
-**✅ Task 14 (1 point):** `outputs/os-release-copy.txt` exists on your host and is not empty.
+**✅ Task 14 (1 point):** `outputs/hostname-copy.txt` exists on your host and is not empty.
 
 ---
 

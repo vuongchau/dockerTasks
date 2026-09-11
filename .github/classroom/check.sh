@@ -158,12 +158,12 @@ else
   err "Task 13: outputs/redis-ping.txt missing or does not contain PONG"
 fi
 
-# Task 14: outputs/os-release-copy.txt copied out of a container with docker cp
-if [ -s outputs/os-release-copy.txt ]; then
-  ok "Task 14: outputs/os-release-copy.txt copied out of a container"
+# Task 14: outputs/hostname-copy.txt copied out of a container with docker cp
+if [ -s outputs/hostname-copy.txt ]; then
+  ok "Task 14: outputs/hostname-copy.txt copied out of a container"
   points=$((points+1))
 else
-  err "Task 14: outputs/os-release-copy.txt missing or empty"
+  err "Task 14: outputs/hostname-copy.txt missing or empty"
 fi
 
 # Task 15: ability to stop and remove a container (tested with a temp one)
