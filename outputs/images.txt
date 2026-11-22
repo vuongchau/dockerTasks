@@ -1,0 +1,6 @@
+IMAGE                              ID             DISK USAGE   CONTENT SIZE   EXTRA
+alpine:latest                      f59abe656b69         13MB         3.94MB   U    
+busybox:latest                     a46257e06c82       6.81MB         2.23MB   U    
+dockersamples/static-site:latest   daa686c61d7d        293MB         74.9MB   U    
+hello-world:latest                 1e4c05b897a7       25.9kB         9.49kB   U    
+httpd:latest                       32e9403360ab        178MB         47.7MB        

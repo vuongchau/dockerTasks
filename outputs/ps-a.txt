@@ -1,0 +1,7 @@
+CONTAINER ID   IMAGE         COMMAND                  CREATED             STATUS                         PORTS     NAMES
+ead7a24d2d66   alpine        "/bin/sh"                23 minutes ago      Up 19 minutes                            alpine-it-demo
+fbf45009cdc4   alpine        "echo 'hello from al…"   25 minutes ago      Exited (0) 25 minutes ago                strange_rubin
+546604b5da0d   busybox       "/bin/sh"                43 minutes ago      Up 40 minutes                            busybox-demo
+91f2a7635eae   busybox       "sh"                     51 minutes ago      Exited (0) 49 minutes ago                vibrant_brattain
+3f16a2c37418   busybox       "echo 'hello from bu…"   About an hour ago   Exited (0) About an hour ago             elated_galois
+13cbc8d075fd   hello-world   "/hello"                 About an hour ago   Exited (0) About an hour ago             dreamy_wescoff
